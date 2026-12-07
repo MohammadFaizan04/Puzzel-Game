@@ -45,7 +45,6 @@ class GalleryPageController {
             movesEl: document.getElementById('moves-display'),
             placedEl: document.getElementById('placed-display'),
             progressFillEl: document.getElementById('progress-fill'),
-            guideEl: document.getElementById('play-guide-pill'),
             sound: this.sound,
             confetti: this.confetti,
             onStateChange: (snap) => GameDB.saveGameProgress(snap),

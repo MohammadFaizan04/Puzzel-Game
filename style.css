@@ -41,6 +41,30 @@
 html {
     scroll-padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
     overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(22, 163, 74, 0.45) var(--bg-secondary);
+}
+
+/* Custom Slim Sunny Cream Scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(22, 163, 74, 0.42);
+    border-radius: 999px;
+    border: 2px solid var(--bg-secondary);
+    transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
 }
 
 body {
@@ -1711,20 +1735,20 @@ body.show-numbers .tile-number {
 }
 
 .win-actions-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.65rem;
 }
 
 .btn-win-green {
-    flex: 1 1 150px;
+    flex: none;
     background: linear-gradient(135deg, #22c55e, #16a34a);
     border: none;
     color: #ffffff;
     font-family: inherit;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     font-weight: 800;
-    padding: 0.8rem 1rem;
+    padding: 0.72rem 1rem;
     border-radius: 999px;
     cursor: pointer;
     min-block-size: 46px;
@@ -1732,14 +1756,14 @@ body.show-numbers .tile-number {
 }
 
 .btn-win-orange {
-    flex: 1 1 150px;
+    flex: none;
     background: linear-gradient(135deg, #fb923c, #f59e0b);
     border: none;
     color: #ffffff;
     font-family: inherit;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     font-weight: 800;
-    padding: 0.8rem 1rem;
+    padding: 0.72rem 1rem;
     border-radius: 999px;
     cursor: pointer;
     min-block-size: 46px;
@@ -1747,14 +1771,14 @@ body.show-numbers .tile-number {
 }
 
 .btn-win-white {
-    flex: 1 1 140px;
+    flex: none;
     background: var(--bg-soft);
     border: 1.5px solid var(--border-strong);
     color: var(--text-primary);
     font-family: inherit;
     font-size: 0.9rem;
     font-weight: 700;
-    padding: 0.8rem 1rem;
+    padding: 0.72rem 1rem;
     border-radius: 999px;
     cursor: pointer;
     min-block-size: 46px;
@@ -1979,7 +2003,12 @@ dialog::backdrop {
     }
 
     .app-stage {
-        padding: 0.85rem 0.65rem 5.25rem;
+        padding: 0.75rem 6px 5.25rem;
+    }
+
+    .puzzle-board-wrapper {
+        padding: 4px;
+        border-radius: var(--radius-md);
     }
 
     .surface-card {
@@ -2061,8 +2090,20 @@ dialog::backdrop {
     }
 
     .win-actions-row {
-        flex-direction: column;
-        align-items: stretch;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+
+    .win-actions-row .btn-win-green,
+    .win-actions-row .btn-win-orange {
+        padding: 0.68rem 0.75rem;
+        font-size: 0.86rem;
+    }
+
+    .win-actions-row .btn-win-white {
+        grid-column: 1 / -1;
+        padding: 0.65rem 0.85rem;
+        font-size: 0.86rem;
     }
 
     .popular-fade-more {

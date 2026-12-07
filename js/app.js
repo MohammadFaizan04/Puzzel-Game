@@ -168,7 +168,6 @@ class PhotoPuzzleApp {
             placedEl: document.getElementById('placed-display'),
             scoreEl: document.getElementById('score-display'),
             progressFillEl: document.getElementById('progress-fill'),
-            guideEl: document.getElementById('play-guide-pill'),
             sound: this.sound,
             confetti: {
                 fire: () => {

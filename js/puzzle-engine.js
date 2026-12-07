@@ -195,34 +195,46 @@ export class PuzzleEngine {
         const arenaWidth = (stage && stage.clientWidth > 0) ? Math.min(stage.clientWidth, viewportW) : viewportW;
         const isDesktop = viewportW >= 900;
 
-        const maxAllowedW = isDesktop
-            ? Math.min(arenaWidth - 32, 820)
-            : Math.min(viewportW - 24, arenaWidth - 8, 560);
-
-        const maxAllowedH = isDesktop
-            ? Math.min(window.innerHeight * 0.66, 640)
-            : Math.min(window.innerHeight * 0.54, 460);
-
         let boardW, boardH;
-        if (ratio >= 1) {
-            boardW = maxAllowedW;
-            boardH = Math.round(maxAllowedW / ratio);
-            if (boardH > maxAllowedH) {
-                boardH = maxAllowedH;
-                boardW = Math.round(maxAllowedH * ratio);
+        if (!isDesktop) {
+            let mobileContentW = viewportW - 12;
+            if (stage) {
+                const cs = getComputedStyle(stage);
+                const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+                if (stage.clientWidth > 0) {
+                    mobileContentW = Math.min(viewportW - 10, Math.round(stage.clientWidth - padX));
+                }
             }
+            boardW = Math.max(260, mobileContentW);
+            boardH = Math.round(boardW / ratio);
+            const mobileMaxH = Math.round(boardW * 2.15);
+            if (boardH > mobileMaxH) boardH = mobileMaxH;
         } else {
-            boardH = maxAllowedH;
-            boardW = Math.round(maxAllowedH * ratio);
-            if (boardW > maxAllowedW) {
+            const maxAllowedW = Math.min(arenaWidth - 32, 820);
+            const maxAllowedH = Math.min(window.innerHeight * 0.66, 640);
+
+            if (ratio >= 1) {
                 boardW = maxAllowedW;
                 boardH = Math.round(maxAllowedW / ratio);
+                if (boardH > maxAllowedH) {
+                    boardH = maxAllowedH;
+                    boardW = Math.round(maxAllowedH * ratio);
+                }
+            } else {
+                boardH = maxAllowedH;
+                boardW = Math.round(maxAllowedH * ratio);
+                if (boardW > maxAllowedW) {
+                    boardW = maxAllowedW;
+                    boardH = Math.round(maxAllowedW / ratio);
+                }
             }
         }
 
         this.boardWrapper.style.width = `${boardW}px`;
         this.boardWrapper.style.height = `${boardH}px`;
-        const controlWidth = Math.max(310, Math.min(viewportW - 20, Math.max(boardW, isDesktop ? 560 : boardW)));
+        const controlWidth = isDesktop
+            ? Math.max(310, Math.min(viewportW - 20, Math.max(boardW, 560)))
+            : boardW;
         document.documentElement.style.setProperty('--board-max-width', `${controlWidth}px`);
     }
 
