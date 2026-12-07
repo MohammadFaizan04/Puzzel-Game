@@ -3,390 +3,279 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Essential for Pinterest hotlinked images -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
-    <title>Photo Gallery Puzzle | Custom Image Collection</title>
+    <meta name="theme-color" content="#faf7ef">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="description" content="Browse curated puzzle collections including 3D Couples, Cute Animals, and Locations.">
+    <title>Photo Gallery | Photo Puzzle Master</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="stylesheet" href="style.css">
-    <style>
-        .gallery-top-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-            margin-bottom: 0.6rem;
-        }
-
-        .btn-refresh-links {
-            background: rgba(56, 189, 248, 0.15);
-            border: 1px solid rgba(56, 189, 248, 0.4);
-            color: #38bdf8;
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 0.25rem 0.55rem;
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-            transition: all 0.2s;
-            white-space: nowrap;
-        }
-
-        .btn-refresh-links:hover {
-            background: rgba(56, 189, 248, 0.35);
-            color: #fff;
-            transform: scale(1.03);
-        }
-
-        .gallery-search-box {
-            position: relative;
-            display: flex;
-            align-items: center;
-            margin-bottom: 0.6rem;
-        }
-
-        .gallery-search-box input {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border-color);
-            color: #fff;
-            padding: 0.65rem 0.85rem 0.65rem 2.2rem;
-            border-radius: var(--radius-sm);
-            font-size: 0.85rem;
-            font-family: inherit;
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        .gallery-search-box input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
-        }
-
-        .gallery-search-icon {
-            position: absolute;
-            left: 0.75rem;
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            pointer-events: none;
-        }
-
-        .gallery-filter-scroll {
-            display: flex;
-            gap: 0.35rem;
-            overflow-x: auto;
-            padding-bottom: 6px;
-            margin-bottom: 0.75rem;
-        }
-
-        .gallery-filter-scroll::-webkit-scrollbar {
-            height: 4px;
-        }
-
-        .gallery-filter-scroll::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
-        }
-
-        .gallery-chip {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-color);
-            color: var(--text-secondary);
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 0.3rem 0.7rem;
-            border-radius: 14px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.2s;
-        }
-
-        .gallery-chip:hover, .gallery-chip.active {
-            background: var(--accent);
-            color: #04101e;
-            border-color: var(--accent);
-            font-weight: 700;
-            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
-        }
-
-        .gallery-grid-container {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.5rem;
-            max-height: 440px;
-            overflow-y: auto;
-            padding-right: 4px;
-        }
-
-        .gallery-grid-container::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .gallery-grid-container::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
-        }
-
-        .gallery-card {
-            aspect-ratio: 1;
-            border-radius: var(--radius-sm);
-            overflow: hidden;
-            border: 2px solid transparent;
-            cursor: pointer;
-            position: relative;
-            background: rgba(0, 0, 0, 0.3);
-            transition: all 0.2s ease;
-        }
-
-        .gallery-card:hover {
-            transform: scale(1.04);
-            border-color: var(--accent);
-            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
-        }
-
-        .gallery-card.active {
-            border-color: var(--accent);
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
-        }
-
-        .gallery-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            filter: blur(4px);
-            transition: filter 0.3s ease, transform 0.25s ease;
-        }
-
-        .gallery-card:hover img,
-        .gallery-card.active img {
-            filter: blur(0px);
-        }
-
-        .gallery-card-title {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
-            color: #fff;
-            font-size: 0.65rem;
-            padding: 4px 4px 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-align: center;
-        }
-
-        .sync-toast {
-            font-size: 0.72rem;
-            color: #34d399;
-            margin-bottom: 0.4rem;
-            min-height: 16px;
-        }
-    </style>
 </head>
 
 <body>
-    <!-- Canvas for Win Confetti Particles -->
+    <!-- Inline Vector Icon Sprite (Zero Blurry Emojis) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+        <symbol id="ico-puzzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802.48-.968.925a2.501 2.501 0 1 1-3.214-3.214c.446-.166.995-.498.925-.968a.98.98 0 0 1 .276-.837l1.61-1.61a2.404 2.404 0 0 1 1.705-.707c.617 0 1.234.236 1.704.706z"></path><path d="M14 10V5.5a2.5 2.5 0 0 0-5 0V10"></path><path d="M10 14H5.5a2.5 2.5 0 0 0 0 5H10"></path><path d="M14 14v4.5a2.5 2.5 0 0 1-5 0V14"></path><path d="M4.5 10H10"></path></symbol>
+        <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></symbol>
+        <symbol id="ico-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></symbol>
+        <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></symbol>
+        <symbol id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></symbol>
+        <symbol id="ico-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></symbol>
+        <symbol id="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+        <symbol id="ico-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></symbol>
+        <symbol id="ico-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"></polygon></symbol>
+        <symbol id="ico-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></symbol>
+        <symbol id="ico-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></symbol>
+        <symbol id="ico-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></symbol>
+        <symbol id="ico-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></symbol>
+        <symbol id="ico-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></symbol>
+        <symbol id="ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></symbol>
+        <symbol id="ico-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></symbol>
+        <symbol id="ico-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></symbol>
+        <symbol id="ico-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></symbol>
+        <symbol id="ico-wifi-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path><path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></symbol>
+    </svg>
+
     <canvas id="confetti-canvas"></canvas>
 
-    <!-- App Header -->
+    <div id="offline-status-banner" class="offline-status-banner" hidden>
+        <svg class="ui-svg" aria-hidden="true"><use href="#ico-wifi-off"/></svg> Offline Mode — Previously viewed photos &amp; Upload Game work offline!
+    </div>
+
     <header>
         <div class="header-content">
-            <div class="logo-group">
-                <div class="logo-icon">🖼️</div>
+            <a href="index.html" class="logo-group">
+                <img src="icons/icon-192.png" alt="Photo Puzzle Master icon" class="logo-img">
                 <div class="logo-text">
-                    <h1>Gallery Puzzle Master</h1>
-                    <p>Live sync with image-links.js (3D Couples, Cute Animals & More)</p>
+                    <h1>Photo Gallery</h1>
+                    <p>3D Couples &bull; Cute &bull; Animals &bull; Locations</p>
                 </div>
-            </div>
+            </a>
 
             <div class="header-actions">
-                <a href="index.html" class="gallery-nav-link" title="Go to Photo Upload Game">📁 Upload Photo Game</a>
-                <button type="button" class="icon-btn" id="sound-toggle" title="Toggle Sound (Mute/Unmute)" aria-label="Toggle sound">🔊</button>
+                <button type="button" id="install-app-btn" class="icon-btn install-icon-btn" hidden title="Install / Download App" aria-label="Install App">
+                    <svg class="ui-svg" aria-hidden="true"><use href="#ico-download"/></svg>
+                </button>
+                <a href="index.html" class="gallery-nav-link"><svg class="ui-svg" aria-hidden="true"><use href="#ico-home"/></svg> Home</a>
+                <button type="button" class="icon-btn sound-icon-btn" id="sound-toggle" aria-pressed="true" title="Toggle Sound" aria-label="Toggle Sound">
+                    <span id="sound-icon" aria-hidden="true">
+                        <svg class="svg-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                        <svg class="svg-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </span>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <div class="app-container">
-        <!-- Sidebar Controls -->
-        <aside class="controls-sidebar">
-            <!-- 1. Custom Image Links Selector (Pure image-links.js, Zero Anime) -->
-            <div class="card">
-                <div class="gallery-top-row">
-                    <h2 class="card-title" style="margin-bottom: 0;">
-                        <span class="badge">1</span> 
-                        <span id="gallery-heading">Photo Collection</span>
-                    </h2>
-                    <button type="button" class="btn-refresh-links" id="btn-refresh-links" title="Reload links from image-links.js">
-                        🔄 Sync Links
-                    </button>
+    <main class="app-stage">
+        <!-- View 1: Gallery Browser -->
+        <section id="view-gallery" class="view-section active" aria-label="Photo Gallery">
+            <div class="screen-topbar">
+                <div class="screen-topbar-left">
+                    <a href="index.html" class="btn-back-circle" aria-label="Back to Home" style="text-decoration:none;">&larr;</a>
+                    <h2 class="screen-title" id="gallery-heading">Photo Gallery</h2>
                 </div>
-                
-                <div class="sync-toast" id="sync-toast"></div>
+                <button type="button" class="btn-soft-pill" id="btn-refresh-links"><svg class="ui-svg" aria-hidden="true"><use href="#ico-refresh"/></svg> Refresh</button>
+            </div>
 
+            <div class="surface-card" style="display: flex; flex-direction: column; gap: 0.9rem;">
                 <div class="gallery-search-box">
-                    <span class="gallery-search-icon">🔍</span>
-                    <input type="text" id="gallery-search-input" placeholder="Search category or name...">
+                    <span class="gallery-search-icon" aria-hidden="true"><svg class="ui-svg"><use href="#ico-search"/></svg></span>
+                    <input type="text" id="gallery-search-input" placeholder="Search photos or categories...">
                 </div>
 
-                <div class="gallery-filter-scroll" id="gallery-filters">
-                    <!-- Populated dynamically ONLY from image-links.js -->
-                    <button type="button" class="gallery-chip active" data-filter="all">All</button>
-                </div>
+                <div class="gallery-filter-scroll" id="gallery-filters"></div>
 
-                <div class="gallery-grid-container" id="gallery-grid">
-                    <!-- Populated dynamically via JS -->
+                <div class="gallery-grid-container" id="gallery-grid"></div>
+            </div>
+        </section>
+
+        <!-- View 2: Puzzle Setup -->
+        <section id="view-setup" class="view-section" aria-label="Puzzle Setup">
+            <div class="screen-topbar">
+                <div class="screen-topbar-left">
+                    <button type="button" class="btn-back-circle" id="btn-setup-back" aria-label="Back to Gallery">&larr;</button>
+                    <h2 class="screen-title">Puzzle Setup</h2>
                 </div>
+                <button type="button" class="btn-soft-pill" id="btn-setup-change-photo"><svg class="ui-svg" aria-hidden="true"><use href="#ico-image"/></svg> Change Photo</button>
             </div>
 
-            <!-- 2. Grid Cut Size (3x3, 4x4, 6x6, 8x8) -->
-            <div class="card">
-                <h2 class="card-title">
-                    <span class="badge">2</span> Select Grid Cuts
-                </h2>
-                <div class="grid-options">
-                    <button type="button" class="grid-btn active" data-size="3">
-                        <span>3 × 3</span>
-                        <small>9 Boxes (Easy)</small>
-                    </button>
-                    <button type="button" class="grid-btn" data-size="4">
-                        <span>4 × 4</span>
-                        <small>16 Boxes (Medium)</small>
-                    </button>
-                    <button type="button" class="grid-btn" data-size="6">
-                        <span>6 × 6</span>
-                        <small>36 Boxes (Hard)</small>
-                    </button>
-                    <button type="button" class="grid-btn" data-size="8">
-                        <span>8 × 8</span>
-                        <small>64 Boxes (Expert)</small>
-                    </button>
+            <div class="surface-card setup-grid-card">
+                <div class="setup-preview-pane">
+                    <div class="setup-preview-frame">
+                        <img id="preview-image" src="" alt="Selected puzzle photo preview">
+                    </div>
+                    <span class="ratio-pill" id="ratio-badge">1:1 Square</span>
                 </div>
-            </div>
 
-            <!-- 3. Helper Toggles -->
-            <div class="card">
-                <h2 class="card-title">
-                    <span class="badge">3</span> Game Settings
-                </h2>
-                <div class="options-list">
-                    <label class="toggle-item">
-                        <span>🔢 Show Number Guides</span>
-                        <div class="toggle-switch">
-                            <input type="checkbox" id="toggle-numbers">
-                            <span class="slider"></span>
+                <div class="setup-controls-pane">
+                    <div>
+                        <p class="setup-sublabel">Select Difficulty</p>
+                        <div class="difficulty-grid" role="group" aria-label="Select puzzle difficulty">
+                            <button type="button" class="difficulty-card grid-btn" data-size="2">
+                                <span class="diff-check" aria-hidden="true">&#10003;</span>
+                                <span class="diff-icon" aria-hidden="true"><svg class="ui-svg"><use href="#ico-smile"/></svg></span>
+                                <span class="diff-name">Kids</span>
+                                <span class="diff-size">2 × 2</span>
+                            </button>
+                            <button type="button" class="difficulty-card grid-btn active" data-size="3">
+                                <span class="diff-check" aria-hidden="true">&#10003;</span>
+                                <span class="diff-icon" aria-hidden="true"><svg class="ui-svg"><use href="#ico-puzzle"/></svg></span>
+                                <span class="diff-name">Easy</span>
+                                <span class="diff-size">3 × 3</span>
+                            </button>
+                            <button type="button" class="difficulty-card grid-btn" data-size="4">
+                                <span class="diff-check" aria-hidden="true">&#10003;</span>
+                                <span class="diff-icon" aria-hidden="true"><svg class="ui-svg"><use href="#ico-grid"/></svg></span>
+                                <span class="diff-name">Medium</span>
+                                <span class="diff-size">4 × 4</span>
+                            </button>
+                            <button type="button" class="difficulty-card grid-btn" data-size="6">
+                                <span class="diff-check" aria-hidden="true">&#10003;</span>
+                                <span class="diff-icon" aria-hidden="true"><svg class="ui-svg"><use href="#ico-layers"/></svg></span>
+                                <span class="diff-name">Hard</span>
+                                <span class="diff-size">6 × 6</span>
+                            </button>
+                            <button type="button" class="difficulty-card grid-btn" data-size="8">
+                                <span class="diff-check" aria-hidden="true">&#10003;</span>
+                                <span class="diff-icon" aria-hidden="true"><svg class="ui-svg"><use href="#ico-trophy"/></svg></span>
+                                <span class="diff-name">Expert</span>
+                                <span class="diff-size">8 × 8</span>
+                            </button>
                         </div>
-                    </label>
+                    </div>
 
-                    <label class="toggle-item">
-                        <span>👁️ Target Photo Preview</span>
-                        <div class="toggle-switch">
-                            <input type="checkbox" id="toggle-preview" checked>
-                            <span class="slider"></span>
-                        </div>
-                    </label>
+                    <div class="toggle-list">
+                        <label class="toggle-row">
+                            <span><svg class="ui-svg" aria-hidden="true"><use href="#ico-hash"/></svg> Show Numbers</span>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="toggle-numbers">
+                                <span class="slider"></span>
+                            </div>
+                        </label>
+
+                        <label class="toggle-row">
+                            <span><svg class="ui-svg" aria-hidden="true"><use href="#ico-eye"/></svg> Preview Image</span>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="toggle-preview" checked>
+                                <span class="slider"></span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button type="button" class="btn-start-puzzle" id="btn-start-puzzle">
+                        <svg class="ui-svg" aria-hidden="true"><use href="#ico-play"/></svg> Start Puzzle
+                    </button>
                 </div>
             </div>
+        </section>
 
-            <!-- Original Image Preview Card -->
-            <div class="card preview-card" id="preview-card">
-                <h2 class="card-title">
-                    <span>🖼️ Target Preview</span>
-                    <span class="ratio-tag" id="ratio-badge">1:1 Square</span>
-                </h2>
-                <div class="preview-wrapper">
-                    <img id="preview-image" src="" alt="Target reference preview">
-                </div>
-            </div>
-        </aside>
+        <!-- View 3: Gameplay & Victory -->
+        <section id="view-play" class="view-section puzzle-arena" aria-label="Puzzle Gameplay">
+            <div class="play-hud-bar">
+                <button type="button" class="mini-preview-thumb" id="mini-preview-thumb" title="Tap to peek at full photo" aria-label="Peek at target photo">
+                    <img id="mini-preview-img" src="" alt="Target photo thumbnail">
+                    <span aria-hidden="true"><svg class="ui-svg"><use href="#ico-eye"/></svg></span>
+                </button>
 
-        <!-- Main Puzzle Play Arena -->
-        <main class="puzzle-arena">
-            <!-- Game Stats Bar -->
-            <div class="stats-bar">
-                <div class="stat-item">
-                    <span class="stat-label">Time</span>
-                    <span class="stat-value highlight" id="time-display">00:00</span>
+                <div class="hud-stats-group">
+                    <div class="hud-stat">
+                        <svg class="ui-svg" aria-hidden="true"><use href="#ico-clock"/></svg>
+                        <span id="time-display">00:00</span>
+                    </div>
+                    <div class="hud-stat">
+                        <svg class="ui-svg" aria-hidden="true"><use href="#ico-puzzle"/></svg>
+                        <small>Moves:</small>
+                        <span id="moves-display">0</span>
+                    </div>
+                    <div class="hud-stat">
+                        <span id="placed-display">0/9</span>
+                    </div>
                 </div>
-                <div class="stat-item">
-                    <span class="stat-label">Moves</span>
-                    <span class="stat-value" id="moves-display">0</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Placed</span>
-                    <span class="stat-value highlight" id="placed-display">0 / 9</span>
-                </div>
+
+                <button type="button" class="icon-btn" id="btn-back-gallery" title="Back to Gallery" aria-label="Back to Gallery"><svg class="ui-svg" aria-hidden="true"><use href="#ico-image"/></svg></button>
             </div>
 
-            <!-- Progress Bar -->
             <div class="progress-track" aria-label="Puzzle completion progress">
                 <div class="progress-fill" id="progress-fill"></div>
             </div>
 
-            <!-- Puzzle Board Container -->
-            <div class="puzzle-board-wrapper" id="puzzle-board-wrapper">
-                <div class="puzzle-board" id="puzzle-board" aria-label="Puzzle play grid">
-                    <!-- Dynamic Tiles injected here -->
-                </div>
+            <div class="play-guide-pill" id="play-guide-pill" aria-live="polite">
+                Drag any piece or tap 2 pieces to swap!
             </div>
 
-            <!-- Victory Celebration Section -->
+            <div class="puzzle-board-wrapper" id="puzzle-board-wrapper">
+                <div class="puzzle-board" id="puzzle-board" aria-label="Puzzle play grid"></div>
+            </div>
+
             <section id="win-banner" class="win-banner hidden" aria-live="polite">
-                <div class="win-banner-header">
-                    <div class="win-banner-icon">🏆</div>
-                    <div>
-                        <h2 class="win-title">Congratulations! You Solved It!</h2>
-                        <p class="win-subtitle">Here is your completed artwork! Great job! 🎉</p>
-                    </div>
-                </div>
+                <div class="win-ribbon"><svg class="ui-svg" aria-hidden="true"><use href="#ico-trophy"/></svg> Congratulations!</div>
+                <p class="win-subtitle">You Solved It! Look at your completed picture!</p>
 
                 <div class="win-stats-grid">
                     <div class="win-stat">
-                        <span class="win-stat-label">Time Taken</span>
+                        <span class="win-stat-label"><svg class="ui-svg" aria-hidden="true"><use href="#ico-clock"/></svg> Time</span>
                         <span class="win-stat-val" id="win-time">00:00</span>
                     </div>
                     <div class="win-stat">
-                        <span class="win-stat-label">Total Moves</span>
+                        <span class="win-stat-label"><svg class="ui-svg" aria-hidden="true"><use href="#ico-puzzle"/></svg> Moves</span>
                         <span class="win-stat-val" id="win-moves">0</span>
                     </div>
                     <div class="win-stat">
-                        <span class="win-stat-label">Grid Size</span>
+                        <span class="win-stat-label"><svg class="ui-svg" aria-hidden="true"><use href="#ico-grid"/></svg> Grid Size</span>
                         <span class="win-stat-val" id="win-grid">3×3</span>
                     </div>
                 </div>
 
                 <div class="win-actions-row">
-                    <button type="button" class="btn-win-primary" id="btn-next-game">
-                        ▶️ Play Again
-                    </button>
-                    <button type="button" class="btn-win-secondary" id="btn-next-level">
-                        ⬆️ Next Difficulty Level
-                    </button>
+                    <button type="button" class="btn-win-green" id="btn-next-game"><svg class="ui-svg" aria-hidden="true"><use href="#ico-refresh"/></svg> Play Again</button>
+                    <button type="button" class="btn-win-orange" id="btn-next-level"><svg class="ui-svg" aria-hidden="true"><use href="#ico-arrow-right"/></svg> Next Level</button>
+                    <button type="button" class="btn-win-white" id="btn-win-change-photo"><svg class="ui-svg" aria-hidden="true"><use href="#ico-image"/></svg> Change Photo</button>
                 </div>
             </section>
 
-            <!-- Board Bottom Actions -->
-            <div class="board-actions">
-                <button type="button" class="action-btn primary" id="shuffle-btn">
-                    <span>🔀</span> Reshuffle Tiles
-                </button>
-                <button type="button" class="action-btn" id="reset-game-btn">
-                    <span>🔄</span> New Game
-                </button>
+            <div class="play-actions-bar">
+                <button type="button" class="pill-action-btn" id="btn-peek"><svg class="ui-svg" aria-hidden="true"><use href="#ico-eye"/></svg> Peek</button>
+                <button type="button" class="pill-action-btn" id="btn-hint"><svg class="ui-svg" aria-hidden="true"><use href="#ico-bulb"/></svg> Hint</button>
+                <button type="button" class="pill-action-btn" id="btn-quick-numbers"><svg class="ui-svg" aria-hidden="true"><use href="#ico-hash"/></svg> Numbers</button>
+                <button type="button" class="pill-action-btn" id="shuffle-btn"><svg class="ui-svg" aria-hidden="true"><use href="#ico-shuffle"/></svg> Shuffle</button>
+                <button type="button" class="pill-action-btn" id="reset-game-btn"><svg class="ui-svg" aria-hidden="true"><use href="#ico-refresh"/></svg> Reset</button>
             </div>
+        </section>
+    </main>
 
-            <div class="instruction-banner">
-                <p>💡 <strong>How to Play:</strong> Click any photo from your collection to load it. Click a tile to select, then click another to swap. Complete the puzzle to win!</p>
-            </div>
-        </main>
-    </div>
+    <footer class="app-footer">
+        Photo Puzzle Master &bull; <a href="index.html">Home</a> &bull; <a href="privacy-policy.html">Privacy Policy</a>
+    </footer>
 
-    <!-- Gallery Game Engine (Reads exclusively from image-links.js) -->
-    <script src="gallery-game.js"></script>
+    <nav class="mobile-bottom-nav" aria-label="App Navigation">
+        <a href="index.html" class="bottom-nav-item">
+            <span aria-hidden="true"><svg class="ui-svg"><use href="#ico-home"/></svg></span>
+            <span>Home</span>
+        </a>
+        <a href="gallery.html" class="bottom-nav-item" aria-current="page">
+            <span aria-hidden="true"><svg class="ui-svg"><use href="#ico-image"/></svg></span>
+            <span>Gallery</span>
+        </a>
+        <a href="privacy-policy.html" class="bottom-nav-item">
+            <span aria-hidden="true"><svg class="ui-svg"><use href="#ico-shield"/></svg></span>
+            <span>Privacy</span>
+        </a>
+    </nav>
+
+    <script type="module" src="gallery-game.js"></script>
 </body>
 
 </html>
