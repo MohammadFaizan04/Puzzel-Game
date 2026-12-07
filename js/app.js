@@ -104,7 +104,6 @@ class PhotoPuzzleApp {
         this.previewImg = document.getElementById('preview-image');
         this.ratioBadge = document.getElementById('ratio-badge');
         this.setupBestScore = document.getElementById('setup-best-score');
-        this.numbersToggle = document.getElementById('toggle-numbers');
         this.togglePreviewCheck = document.getElementById('toggle-preview');
 
         // Play & Victory
@@ -193,7 +192,6 @@ class PhotoPuzzleApp {
 
         document.body.classList.toggle('reduce-animations', !this.settings.animationsEnabled);
         document.body.classList.toggle('show-numbers', this.settings.showNumbers);
-        if (this.numbersToggle) this.numbersToggle.checked = this.settings.showNumbers;
         if (this.togglePreviewCheck) this.togglePreviewCheck.checked = this.settings.previewEnabled;
         if (this.miniPreviewThumb) this.miniPreviewThumb.classList.toggle('hidden', !this.settings.previewEnabled);
         this.syncQuickNumberButton();
@@ -207,7 +205,7 @@ class PhotoPuzzleApp {
         if (!this.quickNumBtn) return;
         const on = document.body.classList.contains('show-numbers');
         this.quickNumBtn.classList.toggle('active', on);
-        this.quickNumBtn.innerHTML = `<svg class="ui-svg" aria-hidden="true"><use href="#ico-hash"/></svg> ${on ? 'Numbers: <b>ON</b>' : 'Numbers'}`;
+        this.quickNumBtn.innerHTML = `<svg class="ui-svg" aria-hidden="true"><use href="#ico-hash"/></svg><span class="action-label">${on ? 'Numbers: <b>ON</b>' : 'Numbers'}</span>`;
     }
 
     switchView(viewName) {
@@ -223,6 +221,7 @@ class PhotoPuzzleApp {
         Object.entries(this.views).forEach(([key, el]) => {
             el?.classList.toggle('active', key === viewName);
         });
+        document.body.classList.toggle('is-playing', viewName === 'play');
 
         Object.entries(this.navButtons).forEach(([key, btn]) => {
             if (!btn) return;
@@ -363,13 +362,33 @@ class PhotoPuzzleApp {
 
         let linkItems = [];
         try {
-            const res = await fetch('image-links.js?t=' + Date.now());
+            const url = navigator.onLine === false ? 'image-links.js' : ('image-links.js?t=' + Date.now());
+            const res = await fetch(url);
             if (res.ok) {
                 const text = await res.text();
                 linkItems = parseImageLinks(text);
             }
         } catch {
             // Gracefully ignore when offline without previously cached image-links.js
+        }
+
+        // In Offline Mode, keep only built-in presets, local uploads, AND external URLs actually present in Cache Storage
+        if (navigator.onLine === false && linkItems.length > 0 && 'caches' in window) {
+            const checks = await Promise.all(
+                linkItems.map(async (item) => {
+                    try {
+                        const hit = await caches.match(item.src);
+                        return hit ? item : null;
+                    } catch {
+                        return null;
+                    }
+                })
+            );
+            linkItems = checks.filter(Boolean);
+        } else if (navigator.onLine === false) {
+            linkItems = [];
+        } else if (linkItems.length > 0) {
+            this.precacheExternalGallery(linkItems.map(i => i.src));
         }
 
         this.galleryItems = [...uploadGalleryItems, ...presetItems, ...linkItems];
@@ -381,6 +400,17 @@ class PhotoPuzzleApp {
         this.buildGalleryFilters();
         this.renderGalleryGrid(this.activeGalleryFilter, this.gallerySearch ? this.gallerySearch.value.trim() : '');
         if (!silent) this.sound.playSelect();
+    }
+
+    precacheExternalGallery(urls) {
+        if (navigator.onLine === false || navigator.connection?.saveData) return;
+        const run = () => {
+            if (navigator.serviceWorker?.controller) {
+                navigator.serviceWorker.controller.postMessage({ type: 'CACHE_GALLERY_URLS', urls });
+            }
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 3000 });
+        else setTimeout(run, 1500);
     }
 
     buildGalleryFilters() {
@@ -868,10 +898,6 @@ class PhotoPuzzleApp {
             });
         });
 
-        this.numbersToggle?.addEventListener('change', () => {
-            document.body.classList.toggle('show-numbers', this.numbersToggle.checked);
-            this.syncQuickNumberButton();
-        });
         this.togglePreviewCheck?.addEventListener('change', () => {
             if (this.miniPreviewThumb) this.miniPreviewThumb.classList.toggle('hidden', !this.togglePreviewCheck.checked);
         });
@@ -932,7 +958,6 @@ class PhotoPuzzleApp {
         this.quickNumBtn?.addEventListener('click', () => {
             const next = !document.body.classList.contains('show-numbers');
             document.body.classList.toggle('show-numbers', next);
-            if (this.numbersToggle) this.numbersToggle.checked = next;
             this.sound.playSelect();
             this.syncQuickNumberButton();
         });
@@ -955,15 +980,49 @@ class PhotoPuzzleApp {
             this.startPuzzle({ isDaily: this.engine.isDaily, customGridSize: this.engine.gridSize });
         });
         document.getElementById('btn-next-level')?.addEventListener('click', () => {
-            const levels = [2, 3, 4, 5, 6, 8];
-            const idx = levels.indexOf(this.engine.gridSize);
-            const nextSize = idx < levels.length - 1 ? levels[idx + 1] : 3;
-            this.selectedGridSize = nextSize;
-            this.settings = saveSettings({ lastDifficulty: nextSize });
-            document.querySelectorAll('.grid-btn').forEach(b => {
-                b.classList.toggle('active', parseInt(b.dataset.size, 10) === nextSize);
-            });
-            this.startPuzzle({ isDaily: this.engine.isDaily, customGridSize: nextSize });
+            this.sound.playSelect();
+            const keepGrid = this.engine.gridSize || this.selectedGridSize || 3;
+            const pool = this.galleryItems.length > 0
+                ? this.galleryItems
+                : PRESETS.map(p => ({ src: svgToDataUrl(p.svg), title: p.name, width: p.width, height: p.height }));
+
+            if (!pool.length) {
+                this.startPuzzle({ isDaily: false, customGridSize: keepGrid });
+                return;
+            }
+
+            const currentIdx = pool.findIndex(item => item.src === this.selectedPhoto.url);
+            const nextItem = pool[(currentIdx + 1) % pool.length];
+
+            const launchNext = (w, h, item = nextItem) => {
+                this.selectedPhoto = {
+                    url: item.src,
+                    width: w,
+                    height: h,
+                    title: item.title || 'Next Photo',
+                    isDaily: false,
+                    dailyDate: null
+                };
+                if (this.previewImg) this.previewImg.src = item.src;
+                if (this.ratioBadge) this.ratioBadge.textContent = getRatioLabel(w, h);
+                if (this.miniPreviewImg) this.miniPreviewImg.src = item.src;
+                this.startPuzzle({ isDaily: false, customGridSize: keepGrid });
+            };
+
+            if (nextItem.width && nextItem.height) {
+                launchNext(nextItem.width, nextItem.height, nextItem);
+            } else {
+                const img = new Image();
+                img.onload = () => launchNext(img.naturalWidth || 800, img.naturalHeight || 800, nextItem);
+                img.onerror = () => {
+                    const fallbackPreset = PRESETS[(Math.max(0, currentIdx) + 1) % PRESETS.length];
+                    launchNext(fallbackPreset.width, fallbackPreset.height, {
+                        src: svgToDataUrl(fallbackPreset.svg),
+                        title: fallbackPreset.name
+                    });
+                };
+                img.src = nextItem.src;
+            }
         });
         document.getElementById('btn-win-change-photo')?.addEventListener('click', () => {
             this.sound.playSelect();
@@ -1074,8 +1133,8 @@ class PhotoPuzzleApp {
         const syncOnlineState = () => {
             if (this.offlineBanner) this.offlineBanner.hidden = navigator.onLine !== false;
         };
-        window.addEventListener('online', syncOnlineState);
-        window.addEventListener('offline', syncOnlineState);
+        window.addEventListener('online', () => { syncOnlineState(); this.syncGallerySources(true); });
+        window.addEventListener('offline', () => { syncOnlineState(); this.syncGallerySources(true); });
         syncOnlineState();
 
         // 3. Install App triggers (Web Install API + beforeinstallprompt fallback)

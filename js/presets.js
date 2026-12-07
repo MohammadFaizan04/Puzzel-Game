@@ -240,6 +240,110 @@ export const PRESETS = [
             <ellipse cx="430" cy="610" rx="88" ry="22" transform="rotate(-22 430 610)" fill="none" stroke="#fde68a" stroke-width="12"/>
             <circle cx="430" cy="610" r="46" fill="#d97706"/>
         </svg>`
+    },
+    {
+        id: 'alpine-cabin',
+        name: 'Alpine Lake Cabin',
+        category: 'Nature',
+        ratioLabel: '16:9 Widescreen',
+        width: 960,
+        height: 540,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+            <defs>
+                <linearGradient id="alpSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#e0f2fe"/>
+                </linearGradient>
+                <linearGradient id="alpLake" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0369a1"/>
+                </linearGradient>
+            </defs>
+            <rect width="960" height="360" fill="url(#alpSky)"/>
+            <circle cx="770" cy="95" r="48" fill="#fef08a"/>
+            <polygon points="80,360 290,115 510,360" fill="#64748b"/>
+            <polygon points="290,115 358,195 310,185 290,210 260,185 225,195" fill="#f8fafc"/>
+            <polygon points="390,360 630,90 880,360" fill="#475569"/>
+            <polygon points="630,90 710,178 660,168 630,196 592,168 552,178" fill="#ffffff"/>
+            <rect y="360" width="960" height="180" fill="url(#alpLake)"/>
+            <path d="M0,360 Q220,320 460,365 L0,430 Z" fill="#15803d"/>
+            <polygon points="105,365 140,260 175,365" fill="#166534"/>
+            <polygon points="165,375 205,245 245,375" fill="#14532d"/>
+            <rect x="260" y="295" width="115" height="75" rx="4" fill="#92400e"/>
+            <polygon points="245,300 318,240 390,300" fill="#b45309"/>
+            <rect x="285" y="320" width="32" height="30" rx="3" fill="#fef08a"/>
+            <rect x="330" y="325" width="26" height="45" rx="3" fill="#451a03"/>
+        </svg>`
+    },
+    {
+        id: 'cherry-blossom',
+        name: 'Spring Blossoms',
+        category: 'Flowers',
+        ratioLabel: '3:4 Portrait',
+        width: 600,
+        height: 800,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+            <defs>
+                <linearGradient id="sakuraSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fdf2f8"/><stop offset="100%" stop-color="#bae6fd"/>
+                </linearGradient>
+            </defs>
+            <rect width="600" height="800" fill="url(#sakuraSky)"/>
+            <circle cx="465" cy="145" r="70" fill="#fde047" opacity="0.88"/>
+            <ellipse cx="300" cy="760" rx="420" ry="150" fill="#4ade80"/>
+            <path d="M90,800 Q150,480 280,260" stroke="#78350f" stroke-width="28" fill="none" stroke-linecap="round"/>
+            <path d="M195,430 Q340,350 470,310" stroke="#78350f" stroke-width="18" fill="none" stroke-linecap="round"/>
+            <circle cx="280" cy="240" r="88" fill="#f9a8d4" opacity="0.92"/>
+            <circle cx="195" cy="285" r="76" fill="#f472b6" opacity="0.9"/>
+            <circle cx="370" cy="275" r="82" fill="#fbcfe8" opacity="0.95"/>
+            <circle cx="465" cy="310" r="68" fill="#f9a8d4" opacity="0.92"/>
+            <circle cx="250" cy="180" r="62" fill="#fbcfe8" opacity="0.95"/>
+            <circle cx="160" cy="540" r="8" fill="#f472b6"/><circle cx="420" cy="590" r="9" fill="#f9a8d4"/>
+            <circle cx="340" cy="480" r="7" fill="#fbcfe8"/><circle cx="240" cy="640" r="8" fill="#f472b6"/>
+        </svg>`
+    },
+    {
+        id: 'golden-lighthouse',
+        name: 'Coastal Lighthouse',
+        category: 'Travel',
+        ratioLabel: '4:3 Landscape',
+        width: 800,
+        height: 600,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+            <defs>
+                <linearGradient id="coastSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0ea5e9"/><stop offset="70%" stop-color="#fed7aa"/>
+                </linearGradient>
+            </defs>
+            <rect width="800" height="430" fill="url(#coastSky)"/>
+            <rect y="430" width="800" height="170" fill="#0369a1"/>
+            <circle cx="180" cy="280" r="68" fill="#fb923c" opacity="0.9"/>
+            <polygon points="440,600 540,420 800,420 800,600" fill="#334155"/>
+            <polygon points="555,420 580,175 635,175 660,420" fill="#f8fafc"/>
+            <polygon points="565,330 650,330 644,275 571,275" fill="#ef4444"/>
+            <polygon points="574,235 641,235 636,195 579,195" fill="#ef4444"/>
+            <rect x="576" y="135" width="63" height="40" rx="4" fill="#fef08a"/>
+            <polygon points="566,138 608,95 649,138" fill="#dc2626"/>
+            <polygon points="576,155 120,70 120,230" fill="#fef08a" opacity="0.32"/>
+        </svg>`
+    },
+    {
+        id: 'desert-dunes',
+        name: 'Golden Desert Dunes',
+        category: 'Nature',
+        ratioLabel: '1:1 Square',
+        width: 800,
+        height: 800,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+            <defs>
+                <linearGradient id="desSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#fde68a"/>
+                </linearGradient>
+            </defs>
+            <rect width="800" height="800" fill="url(#desSky)"/>
+            <circle cx="400" cy="280" r="105" fill="#fffbeb"/>
+            <path d="M0,470 Q240,370 500,470 T800,450 L800,800 L0,800 Z" fill="#f59e0b"/>
+            <path d="M0,560 Q280,460 560,570 T800,540 L800,800 L0,800 Z" fill="#d97706"/>
+            <path d="M0,670 Q250,590 540,680 T800,660 L800,800 L0,800 Z" fill="#b45309"/>
+        </svg>`
     }
 ];
 

@@ -325,14 +325,6 @@
 
                     <div class="toggle-list">
                         <label class="toggle-row">
-                            <span><svg class="ui-svg" aria-hidden="true"><use href="#ico-hash"/></svg> Show Numbers</span>
-                            <div class="toggle-switch">
-                                <input type="checkbox" id="toggle-numbers">
-                                <span class="slider"></span>
-                            </div>
-                        </label>
-
-                        <label class="toggle-row">
                             <span><svg class="ui-svg" aria-hidden="true"><use href="#ico-eye"/></svg> Preview Image</span>
                             <div class="toggle-switch">
                                 <input type="checkbox" id="toggle-preview" checked>
@@ -414,18 +406,18 @@
 
                 <div class="win-actions-row">
                     <button type="button" class="btn-win-green" id="btn-next-game"><svg class="ui-svg" aria-hidden="true"><use href="#ico-refresh"/></svg> Play Again</button>
-                    <button type="button" class="btn-win-orange" id="btn-next-level"><svg class="ui-svg" aria-hidden="true"><use href="#ico-arrow-right"/></svg> Next Level</button>
+                    <button type="button" class="btn-win-orange" id="btn-next-level"><svg class="ui-svg" aria-hidden="true"><use href="#ico-arrow-right"/></svg> Next Photo</button>
                     <button type="button" class="btn-win-white" id="btn-win-change-photo"><svg class="ui-svg" aria-hidden="true"><use href="#ico-image"/></svg> Change Photo</button>
                 </div>
             </section>
 
             <div class="play-actions-bar">
-                <button type="button" class="pill-action-btn" id="btn-peek"><svg class="ui-svg" aria-hidden="true"><use href="#ico-eye"/></svg> Peek</button>
-                <button type="button" class="pill-action-btn" id="btn-hint"><svg class="ui-svg" aria-hidden="true"><use href="#ico-bulb"/></svg> Hint</button>
-                <button type="button" class="pill-action-btn" id="btn-quick-numbers"><svg class="ui-svg" aria-hidden="true"><use href="#ico-hash"/></svg> Numbers</button>
-                <button type="button" class="pill-action-btn" id="btn-play-photos"><svg class="ui-svg" aria-hidden="true"><use href="#ico-image"/></svg> Photos</button>
-                <button type="button" class="pill-action-btn" id="shuffle-btn"><svg class="ui-svg" aria-hidden="true"><use href="#ico-shuffle"/></svg> Shuffle</button>
-                <button type="button" class="pill-action-btn" id="reset-game-btn"><svg class="ui-svg" aria-hidden="true"><use href="#ico-refresh"/></svg> Restart</button>
+                <button type="button" class="pill-action-btn" id="btn-peek" title="Peek Target Photo" aria-label="Peek Target Photo"><svg class="ui-svg" aria-hidden="true"><use href="#ico-eye"/></svg><span class="action-label">Peek</span></button>
+                <button type="button" class="pill-action-btn" id="btn-hint" title="Show Hint" aria-label="Show Hint"><svg class="ui-svg" aria-hidden="true"><use href="#ico-bulb"/></svg><span class="action-label">Hint</span></button>
+                <button type="button" class="pill-action-btn" id="btn-quick-numbers" title="Toggle Numbers" aria-label="Toggle Numbers"><svg class="ui-svg" aria-hidden="true"><use href="#ico-hash"/></svg><span class="action-label">Numbers</span></button>
+                <button type="button" class="pill-action-btn" id="btn-play-photos" title="Change Photo" aria-label="Photos"><svg class="ui-svg" aria-hidden="true"><use href="#ico-image"/></svg><span class="action-label">Photos</span></button>
+                <button type="button" class="pill-action-btn" id="shuffle-btn" title="Shuffle Pieces" aria-label="Shuffle"><svg class="ui-svg" aria-hidden="true"><use href="#ico-shuffle"/></svg><span class="action-label">Shuffle</span></button>
+                <button type="button" class="pill-action-btn" id="reset-game-btn" title="Restart Puzzle" aria-label="Restart"><svg class="ui-svg" aria-hidden="true"><use href="#ico-refresh"/></svg><span class="action-label">Restart</span></button>
             </div>
         </section>
 
@@ -623,7 +615,7 @@
             <div class="surface-card" style="display:flex; flex-direction:column; gap:0.8rem; line-height:1.6; color:var(--text-secondary);">
                 <h3 style="color:#0f172a; font-size:1.15rem;">Photo Puzzle Master v1.1.0</h3>
                 <p><strong>100% On-Device Privacy:</strong> Any photo you upload from your device is processed locally in your browser using Canvas 2D and saved only in your device's IndexedDB storage. We never transmit or store personal photos on remote servers.</p>
-                <p><strong>Offline Ready PWA:</strong> Core game code, 8 vector artworks, saved uploads, best scores, and daily challenge records work seamlessly without an internet connection.</p>
+                <p><strong>Offline Ready PWA:</strong> Core game code, 12 vector artworks, saved uploads, best scores, and daily challenge records work seamlessly without an internet connection.</p>
                 <p><strong>No Accounts or Tracking:</strong> No sign-ups, no behavioral tracking, and zero ads ever interrupt active gameplay.</p>
             </div>
         </section>

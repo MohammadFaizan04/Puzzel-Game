@@ -30,7 +30,6 @@ class GalleryPageController {
         this.ratioBadge = document.getElementById('ratio-badge');
         this.miniPreviewImg = document.getElementById('mini-preview-img');
         this.miniPreviewThumb = document.getElementById('mini-preview-thumb');
-        this.numbersToggle = document.getElementById('toggle-numbers');
         this.togglePreviewCheck = document.getElementById('toggle-preview');
         this.soundToggle = document.getElementById('sound-toggle');
         this.soundIcon = document.getElementById('sound-icon');
@@ -66,15 +65,37 @@ class GalleryPageController {
         if (!this.views[name]) return;
         if (name !== 'play') this.engine.pause();
         Object.entries(this.views).forEach(([k, el]) => el?.classList.toggle('active', k === name));
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.body.classList.toggle('is-playing', name === 'play');
+        window.scrollTo(0, 0);
     }
 
     async syncWithImageLinks(silent = false) {
         let items = [];
         try {
-            const res = await fetch('image-links.js?t=' + Date.now());
+            const url = navigator.onLine === false ? 'image-links.js' : ('image-links.js?t=' + Date.now());
+            const res = await fetch(url);
             if (res.ok) items = parseImageLinks(await res.text());
         } catch {}
+
+        if (navigator.onLine === false && items.length > 0 && 'caches' in window) {
+            const checks = await Promise.all(
+                items.map(async (item) => {
+                    try { return (await caches.match(item.src)) ? item : null; }
+                    catch { return null; }
+                })
+            );
+            items = checks.filter(Boolean);
+        } else if (navigator.onLine === false) {
+            items = [];
+        } else if (items.length > 0 && !navigator.connection?.saveData && navigator.serviceWorker?.controller) {
+            setTimeout(() => {
+                navigator.serviceWorker.controller?.postMessage({
+                    type: 'CACHE_GALLERY_URLS',
+                    urls: items.map(i => i.src)
+                });
+            }, 1500);
+        }
+
         this.allImages = items;
         if (this.galleryHeading) this.galleryHeading.textContent = `Photo Gallery (${items.length})`;
         this.buildFilters();
@@ -185,13 +206,24 @@ class GalleryPageController {
         document.getElementById('btn-next-game')?.addEventListener('click', startPlay);
 
         document.getElementById('btn-next-level')?.addEventListener('click', () => {
-            const levels = [2, 3, 4, 5, 6, 8];
-            const idx = levels.indexOf(this.selectedGridSize);
-            this.selectedGridSize = idx < levels.length - 1 ? levels[idx + 1] : 3;
-            document.querySelectorAll('.grid-btn').forEach(b => {
-                b.classList.toggle('active', parseInt(b.dataset.size, 10) === this.selectedGridSize);
-            });
-            startPlay();
+            this.sound.playSelect();
+            if (!this.allImages.length) {
+                startPlay();
+                return;
+            }
+            const currentIdx = this.allImages.findIndex(item => item.src === this.selectedImage.url);
+            const nextItem = this.allImages[(currentIdx + 1) % this.allImages.length];
+            const img = new Image();
+            const launch = (w, h) => {
+                this.selectedImage = { url: nextItem.src, width: w, height: h, title: nextItem.category };
+                if (this.previewImg) this.previewImg.src = nextItem.src;
+                if (this.miniPreviewImg) this.miniPreviewImg.src = nextItem.src;
+                if (this.ratioBadge) this.ratioBadge.textContent = getRatioLabel(w, h);
+                startPlay();
+            };
+            img.onload = () => launch(img.naturalWidth || 800, img.naturalHeight || 800);
+            img.onerror = () => launch(800, 800);
+            img.src = nextItem.src;
         });
 
         document.getElementById('btn-hint')?.addEventListener('click', () => this.engine.showHint());
@@ -207,13 +239,11 @@ class GalleryPageController {
 
         const syncNums = (on) => {
             document.body.classList.toggle('show-numbers', on);
-            if (this.numbersToggle) this.numbersToggle.checked = on;
             if (this.quickNumBtn) {
                 this.quickNumBtn.classList.toggle('active', on);
-                this.quickNumBtn.innerHTML = `<svg class="ui-svg" aria-hidden="true"><use href="#ico-hash"/></svg> ${on ? 'Numbers: <b>ON</b>' : 'Numbers'}`;
+                this.quickNumBtn.innerHTML = `<svg class="ui-svg" aria-hidden="true"><use href="#ico-hash"/></svg><span class="action-label">${on ? 'Numbers: <b>ON</b>' : 'Numbers'}</span>`;
             }
         };
-        this.numbersToggle?.addEventListener('change', () => syncNums(this.numbersToggle.checked));
         this.quickNumBtn?.addEventListener('click', () => syncNums(!document.body.classList.contains('show-numbers')));
 
         this.togglePreviewCheck?.addEventListener('change', () => {

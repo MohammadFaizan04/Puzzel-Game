@@ -23,7 +23,7 @@ A responsive, offline-capable Jigsaw Photo Puzzle game built with **HTML5, CSS3,
   - 0ms single-slot DOM swapping with unified Pointer Events (mouse + touch drag-and-drop + ghost preview + tap-to-swap + keyboard navigation).
   - Aspect-ratio-locked puzzle board supporting `1:1`, `3:4`, `4:3`, `9:16`, and `16:9` images without cropping.
   - Zero obstructive checkmarks on placed tiles; clean `1px` gaps during play collapsing to `0px` on completion.
-  - 8 built-in offline SVG artworks (`js/presets.js`) + external links via `image-links.js` + local Canvas 2D optimized photo uploads (`optimizeImageWithCanvas`).
+  - 12 built-in offline SVG artworks (`js/presets.js`) + external links via `image-links.js` (auto-cached when online & filtered cleanly offline) + local Canvas 2D optimized photo uploads (`optimizeImageWithCanvas`).
 
 ---
 

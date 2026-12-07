@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'photo-puzzle-v1.1.10';
+const CACHE_VERSION = 'photo-puzzle-v1.2.4';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 
@@ -69,16 +69,16 @@ self.addEventListener('fetch', (event) => {
             return;
         }
 
-        // App shell HTML/CSS/JS/Modules: Network-first with offline cache + navigation fallback
+        // App shell HTML/CSS/JS/Modules: Network-first with offline cache + ignoreSearch fallback
         event.respondWith(
             fetch(req).then((response) => {
                 if (response && response.ok) {
                     const copy = response.clone();
-                    caches.open(APP_SHELL_CACHE).then((cache) => cache.put(req, copy));
+                    caches.open(APP_SHELL_CACHE).then((cache) => cache.put(req.url.split('?')[0], copy));
                 }
                 return response;
             }).catch(async () => {
-                const cached = await caches.match(req);
+                const cached = await caches.match(req, { ignoreSearch: true });
                 if (cached) return cached;
                 if (req.mode === 'navigate') {
                     return caches.match('./index.html');
@@ -107,4 +107,26 @@ self.addEventListener('fetch', (event) => {
             })
         );
     }
+});
+
+// Background pre-cache gallery external URLs when online so offline mode has rich artwork ready
+self.addEventListener('message', (event) => {
+    if (!event.data || event.data.type !== 'CACHE_GALLERY_URLS') return;
+    const urls = Array.isArray(event.data.urls) ? event.data.urls : [];
+    if (!urls.length) return;
+
+    event.waitUntil((async () => {
+        const cache = await caches.open(IMAGE_CACHE);
+        for (const url of urls.slice(0, 60)) {
+            try {
+                const hit = await cache.match(url);
+                if (!hit) {
+                    const res = await fetch(url, { mode: 'no-cors' });
+                    if (res) await cache.put(url, res);
+                }
+            } catch {
+                // Skip unreachable hosts cleanly
+            }
+        }
+    })());
 });

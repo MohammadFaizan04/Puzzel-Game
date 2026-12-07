@@ -1338,7 +1338,22 @@ header {
     }
 }
 
-/* ================= 4. GAMEPLAY SCREEN ================= */
+/* ================= 4. GAMEPLAY SCREEN (Distraction-Free Mode) ================= */
+body.is-playing {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+body.is-playing header,
+body.is-playing .mobile-bottom-nav,
+body.is-playing .app-footer {
+    display: none !important;
+}
+
+body.is-playing .app-stage {
+    padding-top: max(0.65rem, env(safe-area-inset-top, 0px));
+    padding-bottom: 1.25rem;
+}
+
 .puzzle-arena {
     flex-direction: column;
     align-items: center;
@@ -2077,16 +2092,49 @@ dialog::backdrop {
         gap: 0.2rem;
     }
 
+    body.is-playing .app-stage {
+        padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .view-section.puzzle-arena.active > .play-actions-bar {
+        animation: none;
+    }
+
     .play-actions-bar {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 90;
+        max-width: 100%;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between;
         gap: 0.45rem;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid var(--border-color);
+        padding: 0.45rem max(0.55rem, env(safe-area-inset-right, 0px)) max(0.55rem, env(safe-area-inset-bottom, 0px)) max(0.55rem, env(safe-area-inset-left, 0px));
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
     }
 
     .pill-action-btn {
+        flex: 1 1 0;
         min-width: 0;
-        padding: 0.5rem 0.35rem;
-        font-size: 0.75rem;
+        height: 44px;
+        padding: 0;
+        border-radius: 12px;
+        background: var(--bg-soft);
+        box-shadow: none;
+    }
+
+    .pill-action-btn .ui-svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .pill-action-btn .action-label {
+        display: none;
     }
 
     .win-actions-row {
@@ -2118,10 +2166,6 @@ dialog::backdrop {
 }
 
 @media (max-width: 400px) {
-    .play-actions-bar {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .install-app-btn {
         padding: 0.35rem 0.6rem;
         font-size: 0.72rem;
