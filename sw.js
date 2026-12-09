@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'photo-puzzle-v1.3.6';
+const CACHE_VERSION = 'photo-puzzle-v1.3.8';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 
