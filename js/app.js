@@ -1,6 +1,7 @@
 import { loadSettings, saveSettings, resetSettings } from './storage.js';
 import { GameDB } from './db.js';
-import { PRESETS, svgToDataUrl, getRatioLabel, parseImageLinks } from './presets.js';
+import { PRESETS, svgToDataUrl, getRatioLabel } from './presets.js';
+import { LOCAL_GALLERY } from './local-gallery.js';
 import {
     getTodayDateKey,
     getDailyPuzzleInfo,
@@ -54,7 +55,6 @@ class PhotoPuzzleApp {
 
     cacheDOM() {
         this.splashEl = document.getElementById('splash-screen');
-        this.offlineBanner = document.getElementById('offline-status-banner');
         this.adBannerSlot = document.getElementById('ad-banner-slot');
 
         this.views = {
@@ -360,38 +360,13 @@ class PhotoPuzzleApp {
             height: u.height
         }));
 
-        let linkItems = [];
-        try {
-            const url = navigator.onLine === false ? 'image-links.js' : ('image-links.js?t=' + Date.now());
-            const res = await fetch(url);
-            if (res.ok) {
-                const text = await res.text();
-                linkItems = parseImageLinks(text);
-            }
-        } catch {
-            // Gracefully ignore when offline without previously cached image-links.js
+        const localItems = LOCAL_GALLERY.map(item => ({ ...item }));
+
+        if (navigator.onLine !== false && localItems.length > 0) {
+            this.precacheExternalGallery(localItems.map(i => './' + i.src));
         }
 
-        // In Offline Mode, keep only built-in presets, local uploads, AND external URLs actually present in Cache Storage
-        if (navigator.onLine === false && linkItems.length > 0 && 'caches' in window) {
-            const checks = await Promise.all(
-                linkItems.map(async (item) => {
-                    try {
-                        const hit = await caches.match(item.src);
-                        return hit ? item : null;
-                    } catch {
-                        return null;
-                    }
-                })
-            );
-            linkItems = checks.filter(Boolean);
-        } else if (navigator.onLine === false) {
-            linkItems = [];
-        } else if (linkItems.length > 0) {
-            this.precacheExternalGallery(linkItems.map(i => i.src));
-        }
-
-        this.galleryItems = [...uploadGalleryItems, ...presetItems, ...linkItems];
+        this.galleryItems = [...uploadGalleryItems, ...localItems, ...presetItems];
 
         if (this.galleryHeading) {
             this.galleryHeading.textContent = `Photo Gallery (${this.galleryItems.length})`;
@@ -1129,13 +1104,9 @@ class PhotoPuzzleApp {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
 
-        // 2. Online / Offline banner
-        const syncOnlineState = () => {
-            if (this.offlineBanner) this.offlineBanner.hidden = navigator.onLine !== false;
-        };
-        window.addEventListener('online', () => { syncOnlineState(); this.syncGallerySources(true); });
-        window.addEventListener('offline', () => { syncOnlineState(); this.syncGallerySources(true); });
-        syncOnlineState();
+        // 2. Sync gallery on network transitions
+        window.addEventListener('online', () => this.syncGallerySources(true));
+        window.addEventListener('offline', () => this.syncGallerySources(true));
 
         // 3. Install App triggers (Web Install API + beforeinstallprompt fallback)
         const installBtns = [

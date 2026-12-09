@@ -6,7 +6,7 @@ export const PRESETS = [
     {
         id: 'cyberpunk-city',
         name: 'Cyberpunk City',
-        category: 'Cities',
+        category: 'Cities & Architecture',
         ratioLabel: '16:9 Widescreen',
         width: 960,
         height: 540,
@@ -55,7 +55,7 @@ export const PRESETS = [
     {
         id: 'galaxy-rocket',
         name: 'Galaxy Rocket',
-        category: 'Space',
+        category: 'Space & Universe',
         ratioLabel: '9:16 Portrait',
         width: 540,
         height: 960,
@@ -89,7 +89,7 @@ export const PRESETS = [
     {
         id: 'sunset-mountain',
         name: 'Sunset Mountain',
-        category: 'Nature',
+        category: 'Nature & Landscapes',
         ratioLabel: '4:3 Landscape',
         width: 800,
         height: 600,
@@ -202,7 +202,7 @@ export const PRESETS = [
     {
         id: 'rainbow-valley',
         name: 'Rainbow Valley',
-        category: 'Nature',
+        category: 'Nature & Landscapes',
         ratioLabel: '16:9 Widescreen',
         width: 960,
         height: 540,
@@ -225,7 +225,7 @@ export const PRESETS = [
     {
         id: 'solar-system',
         name: 'Solar System',
-        category: 'Space',
+        category: 'Space & Universe',
         ratioLabel: '3:4 Portrait',
         width: 600,
         height: 800,
@@ -244,7 +244,7 @@ export const PRESETS = [
     {
         id: 'alpine-cabin',
         name: 'Alpine Lake Cabin',
-        category: 'Nature',
+        category: 'Nature & Landscapes',
         ratioLabel: '16:9 Widescreen',
         width: 960,
         height: 540,
@@ -276,7 +276,7 @@ export const PRESETS = [
     {
         id: 'cherry-blossom',
         name: 'Spring Blossoms',
-        category: 'Flowers',
+        category: 'Flowers & Aesthetic',
         ratioLabel: '3:4 Portrait',
         width: 600,
         height: 800,
@@ -303,7 +303,7 @@ export const PRESETS = [
     {
         id: 'golden-lighthouse',
         name: 'Coastal Lighthouse',
-        category: 'Travel',
+        category: 'World Wonders',
         ratioLabel: '4:3 Landscape',
         width: 800,
         height: 600,
@@ -328,7 +328,7 @@ export const PRESETS = [
     {
         id: 'desert-dunes',
         name: 'Golden Desert Dunes',
-        category: 'Nature',
+        category: 'Nature & Landscapes',
         ratioLabel: '1:1 Square',
         width: 800,
         height: 800,

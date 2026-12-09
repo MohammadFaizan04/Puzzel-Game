@@ -1,6 +1,7 @@
 import { loadSettings, saveSettings } from './js/storage.js';
 import { GameDB } from './js/db.js';
-import { parseImageLinks, getRatioLabel } from './js/presets.js';
+import { getRatioLabel } from './js/presets.js';
+import { LOCAL_GALLERY } from './js/local-gallery.js';
 import { SoundManager } from './js/sound.js';
 import { ConfettiCannon } from './js/confetti.js';
 import { PuzzleEngine } from './js/puzzle-engine.js';
@@ -70,28 +71,13 @@ class GalleryPageController {
     }
 
     async syncWithImageLinks(silent = false) {
-        let items = [];
-        try {
-            const url = navigator.onLine === false ? 'image-links.js' : ('image-links.js?t=' + Date.now());
-            const res = await fetch(url);
-            if (res.ok) items = parseImageLinks(await res.text());
-        } catch {}
+        const items = LOCAL_GALLERY.map(item => ({ ...item }));
 
-        if (navigator.onLine === false && items.length > 0 && 'caches' in window) {
-            const checks = await Promise.all(
-                items.map(async (item) => {
-                    try { return (await caches.match(item.src)) ? item : null; }
-                    catch { return null; }
-                })
-            );
-            items = checks.filter(Boolean);
-        } else if (navigator.onLine === false) {
-            items = [];
-        } else if (items.length > 0 && !navigator.connection?.saveData && navigator.serviceWorker?.controller) {
+        if (navigator.onLine !== false && items.length > 0 && !navigator.connection?.saveData && navigator.serviceWorker?.controller) {
             setTimeout(() => {
                 navigator.serviceWorker.controller?.postMessage({
                     type: 'CACHE_GALLERY_URLS',
-                    urls: items.map(i => i.src)
+                    urls: items.map(i => './' + i.src)
                 });
             }, 1500);
         }

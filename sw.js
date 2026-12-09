@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'photo-puzzle-v1.2.4';
+const CACHE_VERSION = 'photo-puzzle-v1.3.6';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 
@@ -8,7 +8,6 @@ const APP_SHELL_FILES = [
     './gallery.html',
     './privacy-policy.html',
     './style.css',
-    './image-links.js',
     './manifest.webmanifest',
     './icons/icon-192.png',
     './icons/icon-512.png',
@@ -18,6 +17,7 @@ const APP_SHELL_FILES = [
     './js/db.js',
     './js/storage.js',
     './js/presets.js',
+    './js/local-gallery.js',
     './js/daily.js',
     './js/ads.js',
     './js/sound.js',
@@ -53,14 +53,15 @@ self.addEventListener('fetch', (event) => {
 
     // Same-origin files:
     if (url.origin === self.location.origin) {
-        // Static icons: Cache-first
-        if (url.pathname.includes('/icons/')) {
+        // Static icons & local puzzle images: Cache-first
+        if (url.pathname.includes('/icons/') || url.pathname.includes('/images/')) {
+            const targetCache = url.pathname.includes('/images/') ? IMAGE_CACHE : APP_SHELL_CACHE;
             event.respondWith(
                 caches.match(req).then((cached) => {
                     return cached || fetch(req).then((response) => {
                         if (response && response.ok) {
                             const copy = response.clone();
-                            caches.open(APP_SHELL_CACHE).then((cache) => cache.put(req, copy));
+                            caches.open(targetCache).then((cache) => cache.put(req, copy));
                         }
                         return response;
                     });
@@ -117,7 +118,7 @@ self.addEventListener('message', (event) => {
 
     event.waitUntil((async () => {
         const cache = await caches.open(IMAGE_CACHE);
-        for (const url of urls.slice(0, 60)) {
+        for (const url of urls.slice(0, 250)) {
             try {
                 const hit = await cache.match(url);
                 if (!hit) {

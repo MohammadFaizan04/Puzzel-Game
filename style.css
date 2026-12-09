@@ -416,21 +416,6 @@ header {
     display: none;
 }
 
-/* Offline Banner */
-.offline-status-banner {
-    background: #fef3c7;
-    border-bottom: 1px solid #fcd34d;
-    color: #92400e;
-    text-align: center;
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 0.35rem 0.75rem;
-}
-
-.offline-status-banner[hidden] {
-    display: none;
-}
-
 /* Main App Stage Container */
 .app-stage {
     max-width: 1040px;
